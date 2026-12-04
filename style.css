@@ -146,6 +146,16 @@ section p{
     text-justify: auto;
 }
 
+
+.semibod hr{
+    border: 0;
+  clear:both;
+  display:block;
+  width: 96%;               
+  background-color:white;
+  height: 1px;
+}
+
 .entrada{
     padding: 32px;
     margin: 10px;
