@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Megaminx</title>
+<meta name="claude:search" content="Generador mínimo de scrambles de Megaminx en formato WCA. Muestra solo 10 líneas de movimientos R, D y U, con un botón para sacar otro scramble. Es una página muy ligera, sin imágenes ni librerías, parecida a un generador de cubo para torneos.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff;--ink:#222;--ac:#00838f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101619;--ink:#e6eef0;--ac:#4dd0e1}}
+:root[data-theme="dark"]{--bg:#101619;--ink:#e6eef0;--ac:#4dd0e1}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:14px;background:#fff;color:#222;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,serif}
+pre{font:15px/1.7 monospace;margin:12px 0;white-space:pre-wrap}
+button{font:inherit;padding:12px 20px;border:0;border-radius:8px;background:#00838f;color:#fff;background:var(--ac);color:var(--bg);font-weight:bold;min-height:48px}
+</style>
+</head>
+<body>
+<button id="b" type="button">Nuevo scramble</button>
+<pre id="o"></pre>
+<script>
+var LINES=10;
+function pick(a,b){return Math.random()<0.5?a:b}
+function line(){
+  var s="",i;
+  for(i=0;i<4;i++)s+="R"+pick("++","--")+" D"+pick("++","--")+" ";
+  return s+"R"+pick("++","--")+pick(" D++ U"," D-- U'");
+}
+function go(){
+  var t=[],i;
+  for(i=0;i<LINES;i++)t.push(line());
+  document.getElementById("o").textContent=t.join("\n");
+}
+document.getElementById("b").onclick=go;
+go();
+</script>
+</body>
+</html>
