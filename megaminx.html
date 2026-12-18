@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Megaminx</title>
-<meta name="claude:search" content="Generador mínimo de scrambles de Megaminx en formato WCA. Muestra solo 10 líneas de movimientos R, D y U, con un botón para sacar otro scramble. Es una página muy ligera, sin imágenes ni librerías, parecida a un generador de cubo para torneos.">
+<meta name="claude:search" content="Generador mínimo de scrambles de Megaminx en formato WCA. Muestra solo 10 líneas de movimientos R, D y U, con un botón para sacar otro scramble. La letra se ajusta sola para llenar la pantalla en lectores y celulares y se queda pequeña en una computadora. Página muy ligera, sin imágenes ni librerías.">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff;--ink:#222;--ac:#00838f}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101619;--ink:#e6eef0;--ac:#4dd0e1}}
@@ -13,25 +13,57 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;padding:14px;background:#fff;color:#222;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,serif}
 pre{font:15px/1.7 monospace;margin:12px 0;white-space:pre-wrap}
 button{font:inherit;padding:12px 20px;border:0;border-radius:8px;background:#00838f;color:#fff;background:var(--ac);color:var(--bg);font-weight:bold;min-height:48px}
+#m{background:transparent;color:#222;color:var(--ink);border:2px solid #888;padding:10px 14px;margin-left:8px}
+body.big{text-align:center}
+.big pre{display:inline-block;white-space:pre;margin:0;text-align:left}
+.big button{margin:0 6px}
 </style>
 </head>
 <body>
-<button id="b" type="button">Nuevo scramble</button>
+<div><button id="b" type="button">Nuevo scramble</button><button id="m" type="button" title="Cambiar tamaño" aria-label="Cambiar tamaño de letra">Aa</button></div>
 <pre id="o"></pre>
 <script>
-var LINES=10;
+var LINES=10,big=false;
 function pick(a,b){return Math.random()<0.5?a:b}
 function line(){
   var s="",i;
   for(i=0;i<4;i++)s+="R"+pick("++","--")+" D"+pick("++","--")+" ";
   return s+"R"+pick("++","--")+pick(" D++ U"," D-- U'");
 }
+function el(i){return document.getElementById(i)}
+/* En pantallas táctiles (Kindle, celular) la letra crece hasta llenar la pantalla; en computadora se queda chica. */
+function fit(){
+  var o=el("o"),b=el("b"),m=el("m"),s=document.body.style;
+  if(!big){
+    document.body.className="";s.padding="";
+    o.style.fontSize="";o.style.lineHeight="";
+    b.style.fontSize="";m.style.fontSize="";b.style.minHeight="";m.style.minHeight="";
+    return;
+  }
+  document.body.className="big";
+  var w=window.innerWidth||document.documentElement.clientWidth,h=window.innerHeight||document.documentElement.clientHeight;
+  var pad=Math.round(w*0.03),bs=Math.round(Math.max(18,Math.min(w/18,44)));
+  s.padding=pad+"px";
+  b.style.fontSize=bs+"px";m.style.fontSize=bs+"px";
+  b.style.minHeight=Math.round(bs*2.4)+"px";m.style.minHeight=b.style.minHeight;
+  o.style.fontSize="20px";o.style.lineHeight="1.5";
+  var aw=w-2*pad,ah=h*0.94-b.offsetHeight-3*pad;
+  var k=Math.min(aw/o.offsetWidth,ah/o.offsetHeight),fs=Math.max(8,Math.floor(20*k));
+  var lh=Math.max(1.2,Math.min(3,ah/(LINES*fs)));
+  o.style.fontSize=fs+"px";o.style.lineHeight=String(lh);
+}
 function go(){
   var t=[],i;
   for(i=0;i<LINES;i++)t.push(line());
-  document.getElementById("o").textContent=t.join("\n");
+  el("o").textContent=t.join("\n");
+  fit();
 }
-document.getElementById("b").onclick=go;
+el("b").onclick=go;
+el("m").onclick=function(){big=!big;fit()};
+window.onresize=fit;
+window.onorientationchange=fit;
+var ua=navigator.userAgent||"",hs=location.hash||"";
+big=/grande/.test(hs)?true:/chico/.test(hs)?false:(/Kindle|Silk|KF[A-Z]{2,}/.test(ua)||("ontouchstart" in window));
 go();
 </script>
 </body>
